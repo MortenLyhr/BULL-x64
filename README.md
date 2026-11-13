@@ -37,14 +37,46 @@ cmake --build build-bull --target CvGameCoreDLL_mod
 
 The result is `build-bull/mod/libCvGameCoreDLL-arm64.dylib`. `_MOD_AIAUTOPLAY` is the flag BULL's own Makefile sets.
 
-## Playing (macOS)
+## Playing BUG + BULL together (macOS)
 
-On macOS, OpenCiv4 doesn't load a mod's own game core yet; it uses the one it finds by library name. Until it does, put BULL's in front with `DYLD_LIBRARY_PATH`. Load BUG 4.4 (with BULL's `Assets` copied into it) as the mod:
+Most players use BULL together with [BUG](https://sourceforge.net/projects/civ4bug/), the interface mod. BUG adds the options screen (Ctrl+Alt+O), the scoreboard, the plot list, the advisor screens and more. BULL adds the hover texts and settings that BUG switches on when it finds BULL. BUFFY bundles the two, plus Hall-of-Fame checks. BUG is Python and XML only and runs on OpenCiv4 unchanged, so this repository doesn't include it.
 
-```bash
-DYLD_LIBRARY_PATH=$PWD/build-bull/mod openciv4/build/macos/bin/oc4core \
-	--civ4 "<Beyond the Sword install>" --mod "<BUG Mod folder>" --menu
-```
+The two mods share no files, so they go into one mod folder:
+
+1. **Get BUG 4.4.** BULL 1.2 was released alongside BUG 4.4.
+
+   ```bash
+   svn export https://svn.code.sf.net/p/civ4bug/code/tags/releases/4.4 bug-4.4
+   ```
+
+2. **Make the mod folder.** BUG ships as a `CustomAssets` install. As a mod, its `CustomAssets` content becomes the mod's `Assets`:
+
+   ```bash
+   mkdir -p "BUG Mod"
+   cp -R bug-4.4/CustomAssets "BUG Mod/Assets"
+   cp -R bug-4.4/Info bug-4.4/UserSettings "BUG Mod/"
+   cp bug-4.4/Readme.txt "BUG Mod/BUG Readme.txt"
+   cp -R BULL-x64/Assets/. "BUG Mod/Assets/"
+   cp BULL-x64/Readme.txt "BUG Mod/BULL Readme.txt"
+   printf '[CONFIG]\nNoCustomAssets = 1\n' > "BUG Mod/BUG Mod.ini"
+   ```
+
+   The last line is optional. Without it, BUG prints a harmless `KeyError: 'CONFIG'` traceback at startup while it looks for its `CustomAssets` setting. BULL's 32-bit `CvGameCoreDLL.dll` comes along in `Assets`. OpenCiv4 ignores it, and it keeps the folder usable in the original game too.
+
+3. **Build BULL's 64-bit core,** as in [Building (macOS)](#building-macos).
+
+4. **Start OpenCiv4 with the mod.** On macOS, OpenCiv4 doesn't load a mod's own game core yet; it uses whichever core it finds by library name. So put BULL's first with `DYLD_LIBRARY_PATH`:
+
+   ```bash
+   DYLD_LIBRARY_PATH=$PWD/build-bull/mod openciv4/build/macos/bin/oc4core \
+   	--civ4 "<Beyond the Sword install>" --mod "$PWD/BUG Mod" --menu
+   ```
+
+   At startup, oc4core prints "a mod's own game core is not loaded on this platform yet: running the vanilla one". On the next line, `game core .../build-bull/mod/libCvGameCoreDLL-arm64.dylib` shows that BULL's core is the one running.
+
+5. **Check that both are on.** In a game, press Ctrl+Alt+O: BUG's options open, and its tabs include BULL's settings. Hovering over a city bar or a building shows BULL's extra lines.
+
+**Windows:** once this port has its `.def` file and a Windows build, `CvGameCoreDLL-x64.dll` goes into `BUG Mod/Assets` next to the 32-bit DLL. OpenCiv4 on Windows then loads it by itself, with no extra environment variables.
 
 ## Updating to a newer OpenCiv4 game core
 
