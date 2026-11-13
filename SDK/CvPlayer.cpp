@@ -4795,7 +4795,10 @@ void CvPlayer::receiveGoody(CvPlot* pPlot, GoodyTypes eGoody, CvUnit* pUnit)
 
 	szBuffer = GC.getGoodyInfo(eGoody).getDescription();
 
-	iGold = GC.getGoodyInfo(eGoody).getGold() + GC.getGameINLINE().getSorenRandNum(GC.getGoodyInfo(eGoody).getGoldRand1(), "Goody Gold 1") + GC.getGameINLINE().getSorenRandNum(GC.getGoodyInfo(eGoody).getGoldRand2(), "Goody Gold 2");
+	// openciv4: the order Windows draws in (C++ leaves it to the compiler)
+	const int iGold2 = GC.getGameINLINE().getSorenRandNum(GC.getGoodyInfo(eGoody).getGoldRand2(), "Goody Gold 2");
+	const int iGold1 = GC.getGameINLINE().getSorenRandNum(GC.getGoodyInfo(eGoody).getGoldRand1(), "Goody Gold 1");
+	iGold = GC.getGoodyInfo(eGoody).getGold() + iGold1 + iGold2;
 	iGold  = (iGold * GC.getGameSpeedInfo(GC.getGameINLINE().getGameSpeedType()).getGrowthPercent()) / 100;
 
 	if (iGold != 0)
@@ -16027,9 +16030,9 @@ void CvPlayer::read(FDataStreamBase* pStream)
 	ReadStreamableFFreeListTrashArray(m_eventsTriggered, pStream);
 
 	{
-		CvMessageQueue::_Alloc::size_type iSize;
+		unsigned int iSize;
 		pStream->Read(&iSize);
-		for (CvMessageQueue::_Alloc::size_type i = 0; i < iSize; i++)
+		for (unsigned int i = 0; i < iSize; i++)
 		{
 			CvTalkingHeadMessage message;
 			message.read(*pStream);
@@ -16039,9 +16042,9 @@ void CvPlayer::read(FDataStreamBase* pStream)
 
 	{
 		clearPopups();
-		CvPopupQueue::_Alloc::size_type iSize;
+		unsigned int iSize;
 		pStream->Read(&iSize);
-		for (CvPopupQueue::_Alloc::size_type i = 0; i < iSize; i++)
+		for (unsigned int i = 0; i < iSize; i++)
 		{
 			CvPopupInfo* pInfo = new CvPopupInfo();
 			if (NULL != pInfo)
@@ -16054,9 +16057,9 @@ void CvPlayer::read(FDataStreamBase* pStream)
 
 	{
 		clearDiplomacy();
-		CvDiploQueue::_Alloc::size_type iSize;
+		unsigned int iSize;
 		pStream->Read(&iSize);
-		for (CvDiploQueue::_Alloc::size_type i = 0; i < iSize; i++)
+		for (unsigned int i = 0; i < iSize; i++)
 		{
 			CvDiploParameters* pDiplo = new CvDiploParameters(NO_PLAYER);
 			if (NULL != pDiplo)
@@ -16489,7 +16492,7 @@ void CvPlayer::write(FDataStreamBase* pStream)
 	WriteStreamableFFreeListTrashArray(m_eventsTriggered, pStream);
 
 	{
-		CvMessageQueue::_Alloc::size_type iSize = m_listGameMessages.size();
+		unsigned int iSize = m_listGameMessages.size();
 		pStream->Write(iSize);
 		CvMessageQueue::iterator it;
 		for (it = m_listGameMessages.begin(); it != m_listGameMessages.end(); ++it)
@@ -16510,7 +16513,7 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		{
 			gDLL->getInterfaceIFace()->getDisplayedButtonPopups(currentPopups);
 		}
-		CvPopupQueue::_Alloc::size_type iSize = m_listPopups.size() + currentPopups.size();
+		unsigned int iSize = m_listPopups.size() + currentPopups.size();
 		pStream->Write(iSize);
 		CvPopupQueue::iterator it;
 		for (it = currentPopups.begin(); it != currentPopups.end(); ++it)
@@ -16532,7 +16535,7 @@ void CvPlayer::write(FDataStreamBase* pStream)
 	}
 
 	{
-		CvDiploQueue::_Alloc::size_type iSize = m_listDiplomacy.size();
+		unsigned int iSize = m_listDiplomacy.size();
 		pStream->Write(iSize);
 		CvDiploQueue::iterator it;
 		for (it = m_listDiplomacy.begin(); it != m_listDiplomacy.end(); ++it)

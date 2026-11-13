@@ -16,7 +16,8 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <MMSystem.h>
-#if defined _DEBUG && !defined USE_MEMMANAGER
+// openciv4: the engine (OC4_GAMECORE_IMPORT) has no debug operator new, and the macros break its std::malloc.
+#if defined _DEBUG && !defined USE_MEMMANAGER && !defined OC4_GAMECORE_IMPORT
 #define USE_MEMMANAGER
 #include <crtdbg.h>
 #endif
@@ -27,8 +28,16 @@
 #include <assert.h>
 #include <map>
 #include <hash_map>
+#include <algorithm>	// openciv4: VC7.1 pulled this in transitively
 
-#define DllExport   __declspec( dllexport ) 
+// openciv4: the host includes these headers too and imports the DLL's classes.
+#if !defined(_WIN32)
+#define DllExport   __attribute__((visibility("default")))
+#elif defined(OC4_GAMECORE_IMPORT)
+#define DllExport   __declspec( dllimport )
+#else
+#define DllExport   __declspec( dllexport )
+#endif
 
 //
 // GameBryo
@@ -120,7 +129,7 @@ namespace NiAnimationKey
 typedef unsigned char    byte;
 typedef unsigned short   word;
 typedef unsigned int     uint;
-typedef unsigned long    dword;
+typedef unsigned int     dword;	// openciv4: 32 bits as on Windows
 typedef unsigned __int64 qword;
 typedef wchar_t          wchar;
 

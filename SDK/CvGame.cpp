@@ -1773,7 +1773,7 @@ void CvGame::normalizeAddExtras()
                 
                 shuffleArray(aiShuffle, NUM_CITY_PLOTS, getMapRand());                
 
-				for (int iJ = 0; iJ < NUM_CITY_PLOTS; iJ++)
+				int iJ; for (iJ = 0; iJ < NUM_CITY_PLOTS; iJ++)
 				{
 				    CvPlot* pLoopPlot = plotCity(pStartingPlot->getX_INLINE(), pStartingPlot->getY_INLINE(), aiShuffle[iJ]);
 
@@ -1801,7 +1801,7 @@ void CvGame::normalizeAddExtras()
 								{
 									if (pLoopPlot->getBonusType() == NO_BONUS)
 									{
-										for (int iK = 0; iK < GC.getNumBonusInfos(); iK++)
+										int iK; for (iK = 0; iK < GC.getNumBonusInfos(); iK++)
 										{
 											if (GC.getBonusInfo((BonusTypes)iK).isNormalize())
 											{
@@ -1836,7 +1836,7 @@ void CvGame::normalizeAddExtras()
 												{
 												pLoopPlot->setFeatureType(NO_FEATURE);
 
-													for (iK = 0; iK < GC.getNumBonusInfos(); iK++)
+													for (int iK = 0; iK < GC.getNumBonusInfos(); iK++)
 													{
 														if (GC.getBonusInfo((BonusTypes)iK).isNormalize())
 														{
@@ -1868,7 +1868,7 @@ void CvGame::normalizeAddExtras()
 				
 				shuffleArray(aiShuffle, NUM_CITY_PLOTS, getMapRand());
 
-				for (iJ = 0; iJ < NUM_CITY_PLOTS; iJ++)
+				for (int iJ = 0; iJ < NUM_CITY_PLOTS; iJ++)
 				{
 					if (GET_PLAYER((PlayerTypes)iI).AI_foundValue(pStartingPlot->getX_INLINE(), pStartingPlot->getY_INLINE(), -1, true) >= iTargetValue)
 					{
@@ -2934,7 +2934,9 @@ int CvGame::countCivTeamsAlive() const
 
 int CvGame::countCivTeamsEverAlive() const
 {
-	std::set<int> setTeamsEverAlive;
+	// openciv4: a flag per team instead of a std::set built on every call (hot in AI code)
+	bool abTeamEverAlive[MAX_TEAMS] = {};
+	int iCount = 0;
 
 	for (int iI = 0; iI < MAX_CIV_PLAYERS; iI++)
 	{
@@ -2943,12 +2945,17 @@ int CvGame::countCivTeamsEverAlive() const
 		{
 			if (kPlayer.getParent() == NO_PLAYER)
 			{
-				setTeamsEverAlive.insert(kPlayer.getTeam());
+				const int iTeam = kPlayer.getTeam();
+				if (iTeam >= 0 && iTeam < MAX_TEAMS && !abTeamEverAlive[iTeam])
+				{
+					abTeamEverAlive[iTeam] = true;
+					++iCount;
+				}
 			}
 		}
 	}
 
-	return setTeamsEverAlive.size();
+	return iCount;
 }
 
 
@@ -7913,9 +7920,9 @@ void CvGame::read(FDataStreamBase* pStream)
 
 	{
 		clearReplayMessageMap();
-		ReplayMessageList::_Alloc::size_type iSize;
+		unsigned int iSize;
 		pStream->Read(&iSize);
-		for (ReplayMessageList::_Alloc::size_type i = 0; i < iSize; i++)
+		for (unsigned int i = 0; i < iSize; i++)
 		{
 			CvReplayMessage* pMessage = new CvReplayMessage(0);
 			if (NULL != pMessage)
@@ -8121,7 +8128,7 @@ void CvGame::write(FDataStreamBase* pStream)
 	m_mapRand.write(pStream);
 	m_sorenRand.write(pStream);
 
-	ReplayMessageList::_Alloc::size_type iSize = m_listReplayMessages.size();
+	unsigned int iSize = m_listReplayMessages.size();
 	pStream->Write(iSize);
 	ReplayMessageList::const_iterator it;
 	for (it = m_listReplayMessages.begin(); it != m_listReplayMessages.end(); it++)

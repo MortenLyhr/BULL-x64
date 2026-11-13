@@ -2746,6 +2746,19 @@ bool CvPlayerAI::AI_isCommercePlot(CvPlot* pPlot) const
 
 int CvPlayerAI::AI_getPlotDanger(CvPlot* pPlot, int iRange, bool bTestMoves) const
 {
+	return AI_countPlotDanger(pPlot, iRange, bTestMoves, false);
+}
+
+bool CvPlayerAI::AI_isPlotDangerous(CvPlot* pPlot) const
+{
+	return AI_countPlotDanger(pPlot, -1, true, true) > 0;
+}
+
+// openciv4: AI_getPlotDanger's body; bAnyDanger returns as soon as the result is known to be
+// positive, for callers that only test > 0 (the path callbacks, run for every plot a path
+// search reaches).
+int CvPlayerAI::AI_countPlotDanger(CvPlot* pPlot, int iRange, bool bTestMoves, bool bAnyDanger) const
+{
 	PROFILE_FUNC();
 
 	CLLNode<IDInfo>* pUnitNode;
@@ -2764,6 +2777,8 @@ int CvPlayerAI::AI_getPlotDanger(CvPlot* pPlot, int iRange, bool bTestMoves) con
 	{
 		iRange = DANGER_RANGE;
 	}
+
+	const bool bBorderDangerCounts = !isHuman() && !pPlot->isCity(); // openciv4
 
 	for (iDX = -(iRange); iDX <= iRange; iDX++)
 	{
@@ -2786,6 +2801,10 @@ int CvPlayerAI::AI_getPlotDanger(CvPlot* pPlot, int iRange, bool bTestMoves) con
 				        {
 				            iBorderDanger++;
 				        }
+						if (bAnyDanger && iBorderDanger > 0 && bBorderDangerCounts) // openciv4
+						{
+							return 1;
+						}
 				    }
 
 
@@ -2817,6 +2836,10 @@ int CvPlayerAI::AI_getPlotDanger(CvPlot* pPlot, int iRange, bool bTestMoves) con
 												iCount++;
 											}
 										}
+										if (bAnyDanger && iCount > 0) // openciv4
+										{
+											return iCount;
+										}
 									}
 								}
 							}
@@ -2829,7 +2852,7 @@ int CvPlayerAI::AI_getPlotDanger(CvPlot* pPlot, int iRange, bool bTestMoves) con
 
 	if (iBorderDanger > 0)
 	{
-	    if (!isHuman() && !pPlot->isCity())
+	    if (bBorderDangerCounts)
 	    {
             iCount += iBorderDanger;
 	    }
@@ -10971,9 +10994,10 @@ void CvPlayerAI::AI_doMilitary()
 	
 	
 
-	AI_setAttackOddsChange(GC.getLeaderHeadInfo(getPersonalityType()).getBaseAttackOddsChange() +
-		GC.getGameINLINE().getSorenRandNum(GC.getLeaderHeadInfo(getPersonalityType()).getAttackOddsChangeRand(), "AI Attack Odds Change #1") +
-		GC.getGameINLINE().getSorenRandNum(GC.getLeaderHeadInfo(getPersonalityType()).getAttackOddsChangeRand(), "AI Attack Odds Change #2"));
+	// openciv4: the order Windows draws in (C++ leaves it to the compiler)
+	const int iOddsChange2 = GC.getGameINLINE().getSorenRandNum(GC.getLeaderHeadInfo(getPersonalityType()).getAttackOddsChangeRand(), "AI Attack Odds Change #2");
+	const int iOddsChange1 = GC.getGameINLINE().getSorenRandNum(GC.getLeaderHeadInfo(getPersonalityType()).getAttackOddsChangeRand(), "AI Attack Odds Change #1");
+	AI_setAttackOddsChange(GC.getLeaderHeadInfo(getPersonalityType()).getBaseAttackOddsChange() + iOddsChange1 + iOddsChange2);
 }
 
 
