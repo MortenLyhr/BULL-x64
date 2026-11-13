@@ -9359,11 +9359,17 @@ bool CvGame::pythonIsBonusIgnoreLatitudes() const
 }
 
 // BUG - MapFinder - start
+#ifdef _WIN32
 #include "ximage.h"
+#endif
 
 // from HOF Mod - Dianthus
 bool CvGame::takeJPEGScreenShot(std::string fileName) const
 {
+#ifndef _WIN32
+	// macOS/OpenCiv4: no desktop-window capture or CxImage here; MapFinder screenshots are skipped.
+	return false;
+#else
 	HWND hwnd = GetDesktopWindow();
 	RECT r;
 	GetWindowRect(hwnd,&r);
@@ -9415,6 +9421,7 @@ bool CvGame::takeJPEGScreenShot(std::string fileName) const
 	DeleteObject(memDC);
 
 	return result;
+#endif
 }
 // BUG - MapFinder - end
 
