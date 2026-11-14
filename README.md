@@ -7,13 +7,16 @@ Gameplay is unchanged; BULL only adds information to the interface, as in the or
 ## Branches
 
 - **`base`**: BULL 1.2 exactly as released (SourceForge svn `tags/releases/1.2`): `Assets`, `SDK`, `Optional` and the original readmes.
-- **`x64`** (default): `base` plus the port. `git diff base x64` shows the whole port: 40 files, about 240 lines.
+- **`x64`** (default): `base` plus the port. `git diff base x64` shows the whole port: 49 files in `SDK`, about 390 lines.
 
-The port has three commits:
+The port has four commits:
 
 1. **OpenCiv4's x64/clang port of the 3.19 SDK, merged into BULL.** This is a per-file three-way merge: the base is the unmodified 3.19 SDK ([openciv4-dll](https://github.com/bssth/openciv4-dll) `f9f737a`), one side is BULL 1.2, the other is openciv4-dll `03b745c`. Forty files merged cleanly. The one conflict, `getHappiness` in `CyInfoInterface2.cpp`, was the same bug fixed on both sides, and BULL's version was kept.
 2. **A BULL bug fix.** The hurry-overflow hover text passed a `CvWStringBuffer` through `getText`'s varargs. MSVC 2003 let it through; clang aborts at runtime. It now passes `.getCString()`.
 3. **MapFinder screenshots off Windows.** `CvGame::takeJPEGScreenShot` returns `false` on non-Windows platforms; the original captured the desktop with Win32 and CxImage.
+4. **Updated to openciv4-dll `7eb1d6b`** (2026-11-14). The same per-file three-way merge, from `03b745c` to `7eb1d6b`: 13 files, all clean. It brings upstream's fixes: an out-of-bounds terrain read in `CvPlot`'s see levels, a leak of `CvPlayerAI`'s unit id array, a fresh `va_list` copy for each attempt in `CvString::formatv`, and header includes spelled as the files are named.
+
+The x64 port is now at openciv4-dll **`7eb1d6b`**. Build it with an OpenCiv4 tree whose `gamecore` submodule is at that commit or later (OpenCiv4 `master` from 2026-11-14), so the build gets that commit's compatibility layer and compiler settings too (signed plain `char` off MSVC, the extra POSIX calls mods make). Built that way, BULL exports all 451 game-core functions the engine imports and plays 30 AI turns with BUG 4.4 without errors.
 
 ## Status
 
@@ -80,7 +83,7 @@ The two mods share no files, so they go into one mod folder:
 
 ## Updating to a newer OpenCiv4 game core
 
-When openciv4-dll moves past `03b745c`, carry its changes over the same way: for each file openciv4-dll changed, run `git merge-file <BULL file> <file at 03b745c> <file at the new commit>`. Then rebuild, and check that every game-core symbol `oc4core` imports is exported (`nm -u oc4core` against `nm -gU` of the library).
+When openciv4-dll moves past `7eb1d6b`, carry its changes over the same way: for each file openciv4-dll changed, run `git merge-file <BULL file> <file at 7eb1d6b> <file at the new commit>`. Then rebuild, and check that every game-core symbol `oc4core` imports is exported (`nm -u oc4core` against `nm -gU` of the library).
 
 ## License
 

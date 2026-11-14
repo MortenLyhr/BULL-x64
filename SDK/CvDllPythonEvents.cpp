@@ -714,7 +714,7 @@ void CvDllPythonEvents::reportSelectionGroupPushMission(CvSelectionGroup* pSelec
 
 		postEvent(eventData);
 
-		delete aiUnitIds;
+		SAFE_DELETE_ARRAY(aiUnitIds);
 	}
 }
 
