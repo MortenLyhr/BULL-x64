@@ -21,7 +21,11 @@ bool g_bIsBug = false;
 void logMsg(const char* format, ...)
 {
 	static char buf[2048];
-	_vsnprintf(buf, 2048 - 4, format, (char*)(&format + 1));
+	// openciv4: a real va_list; the arguments are not on the stack after format off 32-bit x86
+	va_list args;
+	va_start(args, format);
+	_vsnprintf(buf, 2048 - 4, format, args);
+	va_end(args);
 	gDLL->logMsg("bull.log", buf);
 }
 
