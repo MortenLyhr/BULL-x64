@@ -23,7 +23,20 @@ The x64 port is now at openciv4-dll **`7eb1d6b`**. Build it with an OpenCiv4 tre
 | Platform | State |
 |---|---|
 | macOS arm64 (Apple Silicon) | Built with Apple clang and OpenCiv4's game-core CMake. 30 AI turns with BUG 4.4 plus a save and reload ran without errors, and every game-core function the engine calls is present. BUG's options show BULL's settings; `gc.getBullName()` returns "BULL" 1.2. |
-| Windows x64 | Not built or tested yet. The sources contain OpenCiv4's Windows port, but the `.def` export file that `CvGameCoreDLL-x64.dll` needs is missing ([PORTING.md §5](https://github.com/bssth/openciv4-dll/blob/main/docs/PORTING.md)). |
+| Windows x64 | Built by the release workflow with MSVC, and its exports checked against the stock core's. Not played yet. BULL has no `.def` of its own (its Makefile's `CvGameCoreDLL.def` is an output of the link), so its `DllExport` functions are exported as they are ([PORTING.md §5](https://github.com/bssth/openciv4-dll/blob/main/docs/PORTING.md)). |
+| Linux x64 | Built by the release workflow with clang, and its exports checked. Not played yet. |
+
+## Releases
+
+[Releases](https://github.com/MortenLyhr/BULL-x64/releases) carry one zip per system, `bull-x64-<system>.zip`: the mod's `Assets` with the 64-bit core and the licence, unzipped into OpenCiv4's Mods folder as `BULL` (OpenCiv4's mod list does that itself). The release notes say which openciv4-dll commit the cores were built against, and give the zips' SHA-256 sums.
+
+`.github/workflows/release.yml` builds them: on every push to `x64` it builds and checks; on a tag `v*` it also makes a draft release, which is published by hand. `tools/package.sh` is the macOS and Linux build, usable locally:
+
+```bash
+tools/package.sh <openciv4-dll checkout> <Python 2.7 folder> <pybind11 2.9.2 folder> dist
+```
+
+It stops if BULL's core lacks a function the stock core exports, other than those listed in `tools/not-exported.txt` (functions the engine never calls). `tools/compare-exports.ps1` is the same check on Windows.
 
 ## Building (macOS)
 
@@ -79,7 +92,7 @@ The two mods share no files, so they go into one mod folder:
 
 5. **Check that both are on.** In a game, press Ctrl+Alt+O: BUG's options open, and its tabs include BULL's settings. Hovering over a city bar or a building shows BULL's extra lines.
 
-**Windows:** once this port has its `.def` file and a Windows build, `CvGameCoreDLL-x64.dll` goes into `BUG Mod/Assets` next to the 32-bit DLL. OpenCiv4 on Windows then loads it by itself, with no extra environment variables.
+**Windows:** the release's `CvGameCoreDLL-x64.dll` goes into `BUG Mod/Assets` next to the 32-bit DLL. OpenCiv4 on Windows then loads it by itself, with no extra environment variables.
 
 ## Updating to a newer OpenCiv4 game core
 

@@ -1,0 +1,7 @@
+# Game-core functions the stock core exports and BULL's does not, that are allowed to be missing:
+# the engine does not call them. Checked against the engine's imports on macOS (nm -u oc4core,
+# 2026-12-12, OpenCiv4 01d65b2): every function the engine imports is in BULL's core.
+#
+# BULL gave getBuildTurnsLeft another parameter list (its own build-time help); the engine never
+# calls it.
+CvPlot::getBuildTurnsLeft(BuildTypes, int, int) const
