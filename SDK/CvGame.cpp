@@ -9366,15 +9366,17 @@ bool CvGame::pythonIsBonusIgnoreLatitudes() const
 }
 
 // BUG - MapFinder - start
-#ifdef _WIN32
+// openciv4: CxImage (SDK/CxImage) is built only by BULL's own 32-bit Makefile, not by OpenCiv4's
+// game-core CMake, so the desktop capture is the 32-bit build's alone.
+#if defined(_WIN32) && !defined(_WIN64)
 #include "ximage.h"
 #endif
 
 // from HOF Mod - Dianthus
 bool CvGame::takeJPEGScreenShot(std::string fileName) const
 {
-#ifndef _WIN32
-	// macOS/OpenCiv4: no desktop-window capture or CxImage here; MapFinder screenshots are skipped.
+#if !defined(_WIN32) || defined(_WIN64)
+	// OpenCiv4 (64-bit): no desktop-window capture or CxImage here; MapFinder screenshots are skipped.
 	return false;
 #else
 	HWND hwnd = GetDesktopWindow();
