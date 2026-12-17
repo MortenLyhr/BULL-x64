@@ -12167,11 +12167,16 @@ void CvPlayerAI::AI_doDiplo()
 													{
 														if (GC.getGameINLINE().getSorenRandNum(GC.getLeaderHeadInfo(getPersonalityType()).getContactRand(CONTACT_DEMAND_TRIBUTE), "AI Diplo Demand Tribute") == 0)
 														{
-															if (GET_TEAM(getTeam()).AI_mapTradeVal(GET_PLAYER((PlayerTypes)iI).getTeam()) > 100)
+															// BULL-x64 - Map Demand - start
+															// Bug fix: the world map was demanded before either side could trade maps (Paper);
+															// now it is checked as the technology and resource demands below check theirs.
+															setTradeItem(&item, TRADE_MAPS);
+
+															if (GET_PLAYER((PlayerTypes)iI).canTradeItem(getID(), item, true) && GET_TEAM(getTeam()).AI_mapTradeVal(GET_PLAYER((PlayerTypes)iI).getTeam()) > 100)
+															// BULL-x64 - Map Demand - end
 															{
 																theirList.clear();
 
-																setTradeItem(&item, TRADE_MAPS);
 																theirList.insertAtEnd(item);
 
 																if (!(abContacted[GET_PLAYER((PlayerTypes)iI).getTeam()]))
