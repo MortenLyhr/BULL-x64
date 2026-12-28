@@ -2757,6 +2757,7 @@ void CvTeamAI::read(FDataStreamBase* pStream)
 
 	pStream->Read(MAX_TEAMS, (int*)m_aeWarPlan);
 	pStream->Read((int*)&m_eWorstEnemy);
+	loadCheckType(m_eWorstEnemy, MAX_TEAMS, "the worst enemy of a team"); // openciv4 (CvLoadCheck.h)
 }
 
 

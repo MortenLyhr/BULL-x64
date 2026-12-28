@@ -5979,6 +5979,7 @@ void CvTeam::read(FDataStreamBase* pStream)
 	pStream->Read(&m_bCapitulated);
 
 	pStream->Read((int*)&m_eID);
+	loadCheck((m_eID >= 0) && (m_eID < MAX_TEAMS) && (&GET_TEAM(m_eID) == this), "the number of a team"); // openciv4 (CvLoadCheck.h)
 
 	pStream->Read(MAX_TEAMS, m_aiStolenVisibilityTimer);
 	pStream->Read(MAX_TEAMS, m_aiWarWeariness);
@@ -6034,10 +6035,12 @@ void CvTeam::read(FDataStreamBase* pStream)
 	int iSize;
 	m_aeRevealedBonuses.clear();
 	pStream->Read(&iSize);
+	loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 	for (int i = 0; i < iSize; ++i)
 	{
 		BonusTypes eBonus;
 		pStream->Read((int*)&eBonus);
+		loadCheckIndex(eBonus, GC.getNumBonusInfos(), "a bonus of a team"); // openciv4
 		m_aeRevealedBonuses.push_back(eBonus);
 	}
 }

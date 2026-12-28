@@ -8614,6 +8614,16 @@ void CvPlot::read(FDataStreamBase* pStream)
 	pStream->Read(&m_eRouteType);
 	pStream->Read(&m_eRiverNSDirection);
 	pStream->Read(&m_eRiverWEDirection);
+	// openciv4: the plot's owner and types are the save's (CvLoadCheck.h)
+	loadCheckType(m_eOwner, MAX_PLAYERS, "the owner of a plot");
+	loadCheckIndex(m_ePlotType, NUM_PLOT_TYPES, "the type of a plot");
+	loadCheckIndex(m_eTerrainType, GC.getNumTerrainInfos(), "the terrain of a plot");
+	loadCheckType(m_eFeatureType, GC.getNumFeatureInfos(), "the feature of a plot");
+	loadCheckType(m_eBonusType, GC.getNumBonusInfos(), "the bonus of a plot");
+	loadCheckType(m_eImprovementType, GC.getNumImprovementInfos(), "the improvement of a plot");
+	loadCheckType(m_eRouteType, GC.getNumRouteInfos(), "the route of a plot");
+	loadCheckType(m_eRiverNSDirection, NUM_CARDINALDIRECTION_TYPES, "the river of a plot");
+	loadCheckType(m_eRiverWEDirection, NUM_CARDINALDIRECTION_TYPES, "the river of a plot");
 
 	pStream->Read((int*)&m_plotCity.eOwner);
 	pStream->Read(&m_plotCity.iID);
@@ -8621,11 +8631,15 @@ void CvPlot::read(FDataStreamBase* pStream)
 	pStream->Read(&m_workingCity.iID);
 	pStream->Read((int*)&m_workingCityOverride.eOwner);
 	pStream->Read(&m_workingCityOverride.iID);
+	loadCheckType(m_plotCity.eOwner, MAX_PLAYERS, "the city of a plot");
+	loadCheckType(m_workingCity.eOwner, MAX_PLAYERS, "the city of a plot");
+	loadCheckType(m_workingCityOverride.eOwner, MAX_PLAYERS, "the city of a plot");
 
 	pStream->Read(NUM_YIELD_TYPES, m_aiYield);
 
 	SAFE_DELETE_ARRAY(m_aiCulture);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_PLAYERS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_aiCulture = new int[cCount];
@@ -8634,6 +8648,7 @@ void CvPlot::read(FDataStreamBase* pStream)
 
 	SAFE_DELETE_ARRAY(m_aiFoundValue);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_PLAYERS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_aiFoundValue = new short[cCount];
@@ -8642,6 +8657,7 @@ void CvPlot::read(FDataStreamBase* pStream)
 
 	SAFE_DELETE_ARRAY(m_aiPlayerCityRadiusCount);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_PLAYERS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_aiPlayerCityRadiusCount = new char[cCount];
@@ -8650,6 +8666,7 @@ void CvPlot::read(FDataStreamBase* pStream)
 
 	SAFE_DELETE_ARRAY(m_aiPlotGroup);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_PLAYERS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_aiPlotGroup = new int[cCount];
@@ -8658,6 +8675,7 @@ void CvPlot::read(FDataStreamBase* pStream)
 
 	SAFE_DELETE_ARRAY(m_aiVisibilityCount);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_TEAMS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_aiVisibilityCount = new short[cCount];
@@ -8666,6 +8684,7 @@ void CvPlot::read(FDataStreamBase* pStream)
 
 	SAFE_DELETE_ARRAY(m_aiStolenVisibilityCount);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_TEAMS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_aiStolenVisibilityCount = new short[cCount];
@@ -8674,6 +8693,7 @@ void CvPlot::read(FDataStreamBase* pStream)
 
 	SAFE_DELETE_ARRAY(m_aiBlockadedCount);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_TEAMS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_aiBlockadedCount = new short[cCount];
@@ -8682,14 +8702,20 @@ void CvPlot::read(FDataStreamBase* pStream)
 
 	SAFE_DELETE_ARRAY(m_aiRevealedOwner);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_TEAMS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_aiRevealedOwner = new char[cCount];
 		pStream->Read(cCount, m_aiRevealedOwner);
+		for (iI = 0; iI < cCount; ++iI)
+		{
+			loadCheckType(m_aiRevealedOwner[iI], MAX_PLAYERS, "the owner of a plot as a team knows it");
+		}
 	}
 
 	SAFE_DELETE_ARRAY(m_abRiverCrossing);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, NUM_DIRECTION_TYPES, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_abRiverCrossing = new bool[cCount];
@@ -8698,6 +8724,7 @@ void CvPlot::read(FDataStreamBase* pStream)
 
 	SAFE_DELETE_ARRAY(m_abRevealed);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_TEAMS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_abRevealed = new bool[cCount];
@@ -8706,24 +8733,35 @@ void CvPlot::read(FDataStreamBase* pStream)
 
 	SAFE_DELETE_ARRAY(m_aeRevealedImprovementType);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_TEAMS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_aeRevealedImprovementType = new short[cCount];
 		pStream->Read(cCount, m_aeRevealedImprovementType);
+		for (iI = 0; iI < cCount; ++iI)
+		{
+			loadCheckType(m_aeRevealedImprovementType[iI], GC.getNumImprovementInfos(), "the improvement of a plot as a team knows it");
+		}
 	}
 
 	SAFE_DELETE_ARRAY(m_aeRevealedRouteType);
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_TEAMS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_aeRevealedRouteType = new short[cCount];
 		pStream->Read(cCount, m_aeRevealedRouteType);
+		for (iI = 0; iI < cCount; ++iI)
+		{
+			loadCheckType(m_aeRevealedRouteType[iI], GC.getNumRouteInfos(), "the route of a plot as a team knows it");
+		}
 	}
 
 	m_szScriptData = pStream->ReadString();
 
 	SAFE_DELETE_ARRAY(m_paiBuildProgress);
 	pStream->Read(&iCount);
+	loadCheckSize(iCount, GC.getNumBuildInfos(), "an array of a plot"); // openciv4
 	if (iCount > 0)
 	{
 		m_paiBuildProgress = new short[iCount];
@@ -8739,12 +8777,14 @@ void CvPlot::read(FDataStreamBase* pStream)
 		SAFE_DELETE_ARRAY(m_apaiCultureRangeCities);
 	}
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_PLAYERS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_apaiCultureRangeCities = new char*[cCount];
 		for (iI = 0; iI < cCount; ++iI)
 		{
 			pStream->Read(&iCount);
+			loadCheckSize(iCount, GC.getNumCultureLevelInfos(), "an array of a plot"); // openciv4
 			if (iCount > 0)
 			{
 				m_apaiCultureRangeCities[iI] = new char[iCount];
@@ -8766,12 +8806,14 @@ void CvPlot::read(FDataStreamBase* pStream)
 		SAFE_DELETE_ARRAY(m_apaiInvisibleVisibilityCount);
 	}
 	pStream->Read(&cCount);
+	loadCheckSize(cCount, MAX_TEAMS, "an array of a plot"); // openciv4
 	if (cCount > 0)
 	{
 		m_apaiInvisibleVisibilityCount = new short*[cCount];
 		for (iI = 0; iI < cCount; ++iI)
 		{
 			pStream->Read(&iCount);
+			loadCheckSize(iCount, GC.getNumInvisibleInfos(), "an array of a plot"); // openciv4
 			if (iCount > 0)
 			{
 				m_apaiInvisibleVisibilityCount[iI] = new short[iCount];
